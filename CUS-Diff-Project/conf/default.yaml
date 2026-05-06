@@ -1,0 +1,55 @@
+# ==================================
+# CUS-Diff 全局配置文件
+# ==================================
+seed: 42
+
+data:
+  data_dir: "./dataset_pt"
+  batch_size: 16
+  num_workers: 4
+
+train:
+  epochs: 1000
+  ckpt_dir: "./outputs/cus_diff"
+  log_dir: "./outputs/cus_diff"
+
+model:
+  # TAME-Net 解码器配置
+  hidden_dim: 256
+  num_layers: 4
+  time_dim: 256
+  
+  # 加噪与去噪时间步
+  timesteps: 1000
+  scheduler_mode: "cosine"
+  
+  # 这些在扩散模型的 BaseModel 中用到
+  cost_lattice: 0.0 # 强制晶格代价为0，即固定晶胞基矢
+  cost_coord: 1.0
+
+# 调度器动态实例化路径
+beta_scheduler:
+  _target_: diffcsp.pl_modules.diff_utils.HeteroBetaScheduler
+  timesteps: 1000
+  scheduler_mode: "cosine"
+  beta_start: 0.0001
+  beta_end: 0.02
+  z_scale: 0.1  # 法向截断极小方差
+
+sigma_scheduler:
+  _target_: diffcsp.pl_modules.diff_utils.SigmaScheduler
+  timesteps: 1000
+  sigma_begin: 0.01
+  sigma_end: 1.0
+
+optim:
+  use_lr_scheduler: True
+  optimizer:
+    _target_: torch.optim.AdamW
+    lr: 2e-4
+    weight_decay: 1e-5
+  lr_scheduler:
+    _target_: torch.optim.lr_scheduler.ReduceLROnPlateau
+    mode: min
+    factor: 0.6
+    patience: 30
